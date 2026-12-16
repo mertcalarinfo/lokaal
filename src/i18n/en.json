@@ -240,11 +240,9 @@
     "exercises": "This Week's Exercises",
     "exercise": "Exercise {{number}}",
     "verdict": {
-      "excellent": "Strong Performance",
-      "great": "Solid Base, Clear Potential",
-      "good": "Building the Fundamentals",
-      "solid": "Significant Work Needed",
-      "developing": "Significant Work Needed"
+      "low": "Room to grow",
+      "mid": "Solid",
+      "high": "Strong"
     },
     "saveReport": "Save Report",
     "saved": "Report saved!",
@@ -346,7 +344,8 @@
     "allTitle": "All analyses",
     "comparisonsHead": "Comparisons",
     "startComparison": "Start comparison",
-    "back": "Back"
+    "back": "Back",
+    "windowLast10": "Last 10"
   },
   "settings": {
     "title": "Settings",

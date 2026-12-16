@@ -67,9 +67,9 @@ const ProgressScreen: React.FC = () => {
 
   // Diagramm — letzte 3 Monate, max. 10 Punkte, chronologisch (älteste zuerst)
   const chartReports = useMemo(() => {
-    const threeMonthsAgo = new Date();
-    threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
-    return sorted.filter((r) => new Date(r.createdAt) >= threeMonthsAgo).slice().reverse().slice(-10);
+    // Immer die letzten 10 gespeicherten Analysen (chronologisch, älteste zuerst),
+    // unabhängig vom Alter — sonst sieht man nach einer längeren Pause nur einen Punkt.
+    return sorted.slice(0, 10).reverse();
   }, [sorted]);
   const chartPoints = chartReports.map((r) => ({ score: score100(r.averageScore), time: new Date(r.createdAt).getTime() }));
   const latestScore = sorted[0] ? score100(sorted[0].averageScore) : null;
@@ -174,7 +174,7 @@ const ProgressScreen: React.FC = () => {
                 <Card style={st.chartCard}>
                   <View style={st.chartHead}>
                     <Text style={st.label}>{t('progress.scoreHistory')}</Text>
-                    <Text style={st.chartWindow}>{t('progress.window3Months')}</Text>
+                    <Text style={st.chartWindow}>{t('progress.windowLast10')}</Text>
                   </View>
                   <View style={st.scoreRow}>
                     {latestScore !== null && <CountUpText value={latestScore} style={st.bigScore} />}

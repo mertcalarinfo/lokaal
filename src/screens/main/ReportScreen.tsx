@@ -48,6 +48,21 @@ function score100(s: number): number {
   return Math.round(s * 10);
 }
 
+// Datum ausgeschrieben in der App-Sprache, z. B. "16. Dez. 2026" / "Dec 16, 2026".
+function formatDateLong(d: Date | string, lang: string): string {
+  const date = d instanceof Date ? d : new Date(d);
+  return date.toLocaleDateString(lang?.startsWith('de') ? 'de-DE' : 'en-US', {
+    day: 'numeric', month: 'short', year: 'numeric',
+  });
+}
+
+// Kurze Einordnung je nach Score — ohne Rot/Grün, nur unsere Farben.
+function verdictKey(scoreOf100: number): 'low' | 'mid' | 'high' {
+  if (scoreOf100 < 50) return 'low';
+  if (scoreOf100 < 75) return 'mid';
+  return 'high';
+}
+
 // ─── Sub-Komponenten ──────────────────────────────────────────────────────────
 
 interface LegendRowProps {
@@ -106,7 +121,7 @@ function LegendRow({ num, label, value, isFocus, isLast, feedback }: LegendRowPr
 const ReportScreen: React.FC = () => {
   const { T } = useTheme();
   const S = useMemo(() => createStyles(T), [T]);
-  const { t }      = useTranslation();
+  const { t, i18n } = useTranslation();
   const tabSpace   = useTabBarSpace();
   const navigation = useNavigation<ReportNav>();
   const route      = useRoute<ReportRoute>();
@@ -150,6 +165,8 @@ const ReportScreen: React.FC = () => {
   // ── Abgeleitete Daten ─────────────────────────────────────────────────────────
   const totalScore  = score100(report.averageScore);
   const dateLabel   = formatDateShort(report.createdAt);
+  const dateLong    = formatDateLong(report.createdAt, i18n.language);
+  const verdict     = verdictKey(totalScore);
 
   // Radar + Fokus basieren NUR auf den sichtbaren Kategorien — bei Free entsteht so
   // ein echtes 3-Achsen-Dreieck, die 6 gesperrten Achsen werden nie gezeichnet.
@@ -251,17 +268,17 @@ const ReportScreen: React.FC = () => {
             </View>
           </View>
 
-          {/* ── Titel ── */}
-          <View style={{ gap: 4 }}>
-            <Text style={S.label}>{dateLabel}</Text>
-            {customName ? <Text style={S.customName} numberOfLines={2}>{customName}</Text> : null}
-          </View>
-
           {/* ── Score ── */}
           <Card style={S.scoreBlock}>
             <View style={S.scoreLeft}>
-              <CountUpText value={totalScore} style={S.scoreNum} />
-              <Text style={S.scoreUnit}>/100</Text>
+              <View style={S.scoreNumRow}>
+                <CountUpText value={totalScore} style={S.scoreNum} />
+                <Text style={S.scoreUnit}>/100</Text>
+              </View>
+              <Text style={S.scoreVerdict}>{t(`report.verdict.${verdict}`)}</Text>
+              <Text style={S.scoreMeta} numberOfLines={1}>
+                {customName ? `${customName} · ${dateLong}` : dateLong}
+              </Text>
             </View>
             {hasVideo && (
               <Pressable3D onPress={() => setVideoVisible(true)} accessibilityLabel={t('report.recording')}>
@@ -281,9 +298,9 @@ const ReportScreen: React.FC = () => {
               <RadarChart key={report.id} categories={radarCategories} focusIndex={focusIndex} />
             </View>
             <View style={S.legendHead}>
-              <Text style={[S.legendHeadTxt, { width: 22 }]}>N°</Text>
-              <Text style={[S.legendHeadTxt, { flex: 1 }]}>{t('report.categoryHead', { defaultValue: 'Kategorie' })}</Text>
-              <Text style={[S.legendHeadTxt, { width: 34, textAlign: 'right' }]}>{t('report.valueHead', { defaultValue: 'Wert' })}</Text>
+              <Text style={[S.legendHeadTxt, { width: 22 }]} numberOfLines={1}>N°</Text>
+              <Text style={[S.legendHeadTxt, { flex: 1 }]} numberOfLines={1}>{t('report.categoryHead', { defaultValue: 'Kategorie' })}</Text>
+              <Text style={[S.legendHeadTxt, { width: 48, textAlign: 'right' }]} numberOfLines={1}>{t('report.valueHead', { defaultValue: 'Wert' })}</Text>
               <View style={S.legendChevronCol} />
             </View>
 
@@ -419,16 +436,18 @@ const createStyles = (T: ThemeColors) => StyleSheet.create({
 
   // Score: große dünne Zahl
   scoreBlock: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14,
     paddingVertical: 14, paddingHorizontal: 18,
   },
-  scoreLeft: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
+  scoreLeft:   { flex: 1, gap: 2 },
+  scoreNumRow: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
   scoreNum:  {
     fontFamily: F.light, fontSize: 64, lineHeight: 70, letterSpacing: -2.4,
     color: T.text, fontVariant: ['tabular-nums'],
   },
   scoreUnit: { fontFamily: F.regular, fontSize: 16, color: T.textSecondary, fontVariant: ['tabular-nums'] },
-  scoreVerdict: { ...TY.caption, color: T.textSecondary },
+  scoreVerdict: { fontFamily: F.medium, fontSize: 15, color: T.text, marginTop: 2 },
+  scoreMeta:    { ...TY.caption, color: T.textSecondary },
 
   videoThumb: {
     width: 96, height: 72, borderRadius: R.tile, backgroundColor: T.accentTint,
@@ -450,7 +469,7 @@ const createStyles = (T: ThemeColors) => StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 8,
     paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: T.hairline,
   },
-  legendHeadTxt: { ...TY.label, fontSize: 10, letterSpacing: 1.6, color: T.textSecondary },
+  legendHeadTxt: { ...TY.label, fontSize: 10, letterSpacing: 1, color: T.textSecondary },
   legendRow:      { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: T.hairline },
   legendRowMain:  { flexDirection: 'row', alignItems: 'center', gap: 8 },
   legendRowFocus: {},
@@ -458,7 +477,7 @@ const createStyles = (T: ThemeColors) => StyleSheet.create({
   legendNum:   { width: 22, fontFamily: F.medium, fontSize: 12, fontVariant: ['tabular-nums'] },
   legendLabel: { fontSize: 14.5, letterSpacing: 0.2 },
   focusTag:    { ...TY.label, fontSize: 10, letterSpacing: 1.6, color: T.accentText, marginTop: 2 },
-  legendVal:   { width: 34, textAlign: 'right', fontFamily: F.medium, fontSize: 17, fontVariant: ['tabular-nums'] },
+  legendVal:   { width: 48, textAlign: 'right', fontFamily: F.medium, fontSize: 17, fontVariant: ['tabular-nums'] },
   legendChevronCol: { width: 20, alignItems: 'flex-end' },
   legendFeedback: { ...TY.bodySm, color: T.textSecondary, marginTop: 8, paddingLeft: 30 },
 

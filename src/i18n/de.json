@@ -240,11 +240,9 @@
     "exercises": "Übungen für diese Woche",
     "exercise": "Übung {{number}}",
     "verdict": {
-      "excellent": "Starke Leistung",
-      "great": "Solide Basis mit klarem Potenzial",
-      "good": "Ausbaufähig",
-      "solid": "Deutlicher Übungsbedarf",
-      "developing": "Deutlicher Übungsbedarf"
+      "low": "Ausbaufähig",
+      "mid": "Solide",
+      "high": "Stark"
     },
     "saveReport": "Bericht speichern",
     "saved": "Bericht gespeichert!",
@@ -346,7 +344,8 @@
     "allTitle": "Alle Analysen",
     "comparisonsHead": "Vergleiche",
     "startComparison": "Vergleich starten",
-    "back": "Zurück"
+    "back": "Zurück",
+    "windowLast10": "Letzte 10"
   },
   "settings": {
     "title": "Einstellungen",
